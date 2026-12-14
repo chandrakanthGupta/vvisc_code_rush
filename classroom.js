@@ -13,22 +13,22 @@ const classroom = {
       code.trim().toUpperCase() !== data.classroom.demoCode.toUpperCase()
     )
       return "Incorrect classroom code. Check with your coordinator.";
-    sessionStorage.setItem("rush.room", data.classroom.id);
-    sessionStorage.setItem("rush.id", id);
+    sessionStorage.setItem("rush.individual.room", data.classroom.id);
+    sessionStorage.setItem("rush.individual.id", id);
   },
   logout() {
-    sessionStorage.removeItem("rush.room");
-    sessionStorage.removeItem("rush.id");
+    sessionStorage.removeItem("rush.individual.room");
+    sessionStorage.removeItem("rush.individual.id");
   },
   session() {
     if (
       !this.available() ||
-      sessionStorage.getItem("rush.room") !== data.classroom.id
+      sessionStorage.getItem("rush.individual.room") !== data.classroom.id
     ) {
       this.logout();
       return null;
     }
-    return sessionStorage.getItem("rush.id");
+    return sessionStorage.getItem("rush.individual.id");
   },
   card() {
     return `<div class="roomPass ${this.available() ? "" : "offline"}">

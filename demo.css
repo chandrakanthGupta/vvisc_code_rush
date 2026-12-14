@@ -7,13 +7,13 @@
   padding: 0;
   border: none;
   font: inherit;
-  color: #c6dcff;
+  color: #ffddc3;
 }
 .light .play code .keyword {
   color: #994011;
 }
 .light .play code .number {
-  color: #234986;
+  color: #853710;
 }
 .tryDemo {
   display: inline-flex;
@@ -90,7 +90,7 @@
   box-shadow: 0 0 10px #ff782255;
 }
 .segments .good {
-  background: #9bbfff;
+  background: #ffb380;
 }
 .segments .bad {
   background: #ff6742;
@@ -191,8 +191,8 @@
 }
 .play .good,
 .play button.good {
-  background: #88b6ff20;
-  border-color: #88b6ff;
+  background: #ff904820;
+  border-color: #ff9048;
 }
 .play .bad,
 .play button.bad {

@@ -169,11 +169,11 @@ const data = {
   ],
   speech: "This is the arena where accuracy meets speed!",
   about:
-    "Bring your team into a two-round programming contest. Race through algorithmic puzzles, test your solutions against hidden cases and earn a place in the final. Every point matters. When scores tie, the faster team wins.",
+    "Compete individually across two programming rounds. Race through algorithmic puzzles, test your solutions against hidden cases and earn a place in the final. Every point matters. When scores tie, the faster participant wins.",
   rounds: [
     {
       name: "Speed Sprint",
-      text: "Solve short problems on arrays and sequences. The top teams advance to Round 2.",
+      text: "Solve short problems on arrays and sequences. The top participants advance to Round 2.",
       problems: [
         [
           "Signal Sum",
@@ -201,7 +201,7 @@ const data = {
     },
     {
       name: "Accuracy Clash",
-      text: "Qualified teams take on optimization and graph challenges. Maximize your combined score.",
+      text: "Qualified participants take on optimization and graph challenges. Maximize your combined score.",
       problems: [
         [
           "Power Cells",
@@ -238,17 +238,20 @@ const data = {
   ],
   prizes: [25000, 15000, 10000],
   rules: [
-    "Teams of 1–3 members may register once.",
+    "This is an individual event. Register once and solve each problem independently.",
     "Submit original solutions through the external judge.",
-    "Only qualified teams may enter Round 2.",
+    "Only qualified participants may enter Round 2.",
     "Highest combined score wins. Lower total time breaks ties.",
   ],
   faq: [
     [
       "How do I join the classroom?",
-      "Register your team first. When your classroom opens, ask the coordinator for the room code and log in with your team ID and password.",
+      "Register with your name and choose a participant ID. When the room opens, get the code from your coordinator and sign in with your ID and password.",
     ],
-    ["Can I compete solo?", "Yes. Enter your name as the only member."],
+    [
+      "Can I work with another participant?",
+      "No. Each participant competes independently and submits their own solutions.",
+    ],
     [
       "Where do I submit?",
       "Log in, open a round and select Open in Judge for your problem.",
@@ -259,17 +262,17 @@ const data = {
     ],
   ],
   news: [
-    "Check your team ID before opening the judge.",
+    "Check your participant ID before opening the judge.",
     "Round 2 access depends on Round 1 qualification.",
   ],
-  // team ID, team name, R1, R2, minutes, qualified, stage, members
-  teams: [
-    ["CR101", "Byte Force", 300, 500, 95, true, "done", "Riya, Dev"],
-    ["CR102", "Stack Stars", 300, 200, 110, true, "done", "Sam, Noor"],
-    ["CR103", "Loop Legends", 300, 200, 102, true, "done", "Avi"],
-    ["CR104", "Bit Shift", 300, 0, 49, true, "final", "Isha, Jay"],
-    ["CR105", "Null Pointers", 100, 0, 55, false, "out", "Alex"],
-    ["CR106", "Code Crew", 100, 0, 25, false, "first", "Mira"],
+  // Individual record: ID, full name, R1, R2, judge minutes, qualified, stage.
+  participants: [
+    ["CR101", "Riya Kapoor", 300, 500, 95, true, "done"],
+    ["CR102", "Sam Roy", 300, 200, 110, true, "done"],
+    ["CR103", "Avi Shah", 300, 200, 102, true, "done"],
+    ["CR104", "Isha Mehta", 300, 0, 49, true, "final"],
+    ["CR105", "Alex Das", 100, 0, 55, false, "out"],
+    ["CR106", "Mira Sen", 100, 0, 25, false, "first"],
   ],
   password: "Rush123!",
   demos: ["CR106", "CR104", "CR105", "CR101"],

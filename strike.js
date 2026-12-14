@@ -6,6 +6,7 @@
     done = false;
   const events = [
     "pointerdown",
+    "pointerup",
     "keydown",
     "wheel",
     "touchstart",
@@ -15,7 +16,6 @@
   const HIT = 0.96,
     BREAK = 0.13;
   let audio,
-    soundButton,
     queued = false;
   function soundtrack(ctx, at) {
     const mix = ctx.createDynamicsCompressor();
@@ -94,14 +94,12 @@
     }
   }
   function closeSound() {
-    soundButton?.remove();
     if (audio && audio.state !== "closed") audio.close().catch(() => {});
   }
   function syncSound(elapsed) {
     if (!audio || queued || audio.state !== "running" || elapsed > HIT + 0.045)
       return;
     queued = true;
-    soundButton?.remove();
     const latency = Math.min(0.08, audio.outputLatency || 0);
     try {
       soundtrack(
@@ -112,40 +110,17 @@
       closeSound();
     }
   }
-  // Some browsers require a user gesture. Only show the control on blocked loads.
+  // Request playback without blocking the visual intro. An early tap can
+  // unlock suspended audio. Never play an impact after its visual cue.
   function enableSound() {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) return;
     try {
-      audio = new Audio({ latencyHint: "interactive" });
+      audio ??= new Audio({ latencyHint: "interactive" });
+      if (audio.state === "suspended") audio.resume().catch(() => {});
     } catch {
-      return;
+      closeSound();
     }
-    if (audio.state === "running") return;
-    soundButton = document.createElement("button");
-    soundButton.type = "button";
-    soundButton.textContent = "Play with sound";
-    soundButton.style.cssText =
-      "position:fixed;bottom:7%;left:50%;transform:translateX(-50%);z-index:101;color:#fff3eb;background:#141210e8;border:1px solid #ffa46b80;border-radius:40px;padding:9px 18px;font:600 14px inter,sans-serif;white-space:nowrap";
-    soundButton.onclick = async () => {
-      try {
-        await audio.resume();
-        if (done || queued || audio.state !== "running") return;
-        const now = performance.now();
-        // If the hit already passed, replay just the brief lead-in on explicit request.
-        if (start != null && now - start > 710) {
-          start = now - 550;
-          screen.style.opacity = 1;
-        }
-        syncSound(start == null ? 0 : (now - start) / 1000);
-      } catch {
-        closeSound();
-      }
-    };
-    setTimeout(() => {
-      if (!done && !queued && !ready && audio.state === "suspended")
-        document.body.append(soundButton);
-    }, 90);
   }
 
   function startArena() {
@@ -156,13 +131,17 @@
   function finish(event) {
     if (
       event &&
-      event.target === soundButton &&
-      (event.type === "pointerdown" ||
-        event.type === "touchstart" ||
-        event.key === " " ||
-        event.key === "Enter")
-    )
+      event.target === screen &&
+      !queued &&
+      (event.type === "touchstart" ||
+        event.type === "pointerdown" ||
+        event.type === "pointerup") &&
+      (start == null || performance.now() - start < HIT * 1000)
+    ) {
+      enableSound();
       return;
+    }
+    if (event?.type === "pointerup") return;
     if (done) return;
     done = true;
     closeSound();
@@ -616,7 +595,6 @@
     const t = (now - start) / 1000,
       age = t - HIT;
     if (t > 0.21 && audio === undefined) {
-      audio = false;
       enableSound();
     }
     if (t > 0.45) syncSound(t);
@@ -685,7 +663,6 @@
     }
     c.restore();
     if (age >= 0 && age < 1.2) discharge(age);
-    if (t > 1.53) soundButton?.remove();
     if (t > 1.53) {
       startArena();
       const p = clamp((t - 1.53) / 0.85);
@@ -704,4 +681,3 @@
       frame = requestAnimationFrame(animate);
     });
 })();
-

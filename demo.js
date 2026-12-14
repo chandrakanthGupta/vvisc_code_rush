@@ -1,5 +1,5 @@
 // A separate, local contest. No external code execution or event-score changes.
-const demoKey = "rush.demo.v1.";
+const demoKey = "rush.individual.demo.v1.";
 function demoId() {
   return current()?.[0] || "@guest";
 }
@@ -93,7 +93,7 @@ function demoHub() {
  ${run.history.length ? "<h3>Recent attempts</h3>" + table(["Round", "Score", "Submitted"], run.history.map((h) => "<tr><td>" + data.demo[h.i].name + "</td><td>" + h.points + "</td><td>" + new Date(h.when).toLocaleString() + "</td></tr>").join("")) : ""}`;
 }
 function demoScores() {
-  const people = [["@guest", "Guest"], ...teams()];
+  const people = [["@guest", "Guest"], ...participants()];
   const ranks = people
     .map(([id, name]) => {
       const run = demoState(id);
@@ -107,8 +107,8 @@ function demoScores() {
     '<div class="row">' +
     btn("demo", "← Demo rounds") +
     btn("results", "Event leaderboard") +
-    '</div><h2>Demo leaderboard</h2><p>Best score for each round in this browser. Each round counts once.</p><label>Find a player<input type="search" placeholder="Team name or ID"></label>' +
-    table(["Rank", "Team", "CS quiz", "Python", "Total"], "");
+    '</div><h2>Demo leaderboard</h2><p>Best score for each round in this browser. Each round counts once.</p><label>Find a player<input type="search" placeholder="Name or participant ID"></label>' +
+    table(["Rank", "Participant", "CS quiz", "Python", "Total"], "");
   const filter = () => {
     let query = $("input").value.toLowerCase().trim();
     $("tbody").innerHTML =

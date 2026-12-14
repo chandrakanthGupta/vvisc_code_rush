@@ -108,9 +108,25 @@ $("footer").innerHTML =
   "</a>";
 $("#theme").onclick = () => {
   document.body.classList.toggle("light");
+  updateTheme();
+  localStorage.setItem(
+    "rush.theme",
+    document.body.classList.contains("light") ? "light" : "dark",
+  );
   window.dispatchEvent(new Event("palettechange"));
 };
-$("#menu").onclick = () => $("#links").classList.toggle("open");
+$("#menu").onclick = () =>
+  $("#menu").setAttribute(
+    "aria-expanded",
+    String($("#links").classList.toggle("open")),
+  );
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && $("#links").classList.contains("open")) {
+    $("#links").classList.remove("open");
+    $("#menu").setAttribute("aria-expanded", "false");
+    $("#menu").focus();
+  }
+});
 let mode = "home",
   cover = false;
 function burst() {
@@ -120,7 +136,7 @@ function burst() {
     document.body.append(e);
     e.style.cssText =
       "position:fixed;pointer-events:none;z-index:12;top:52%;left:50%;width:7px;height:12px;background:" +
-      ["#ff8438", "#d4e3ff", "#ffdbc7"][i % 3];
+      ["#ff8438", "#fff3ea", "#fff4ea"][i % 3];
     const x = Math.random() * 110 - 55;
     e.animate(
       [
@@ -140,9 +156,50 @@ function burst() {
     ).onfinish = () => e.remove();
   }
 }
+// Reveal each phrase in reading order. Preserve the original accessible text.
+const quotes = all("blockquote");
+for (const quote of quotes) {
+  const text = quote.textContent.trim();
+  quote.setAttribute("aria-label", text);
+  quote.replaceChildren();
+  for (const phrase of text.split(/(?<=\.)\s+/)) {
+    const span = document.createElement("span");
+    span.textContent = phrase;
+    span.setAttribute("aria-hidden", "true");
+    quote.append(span, " ");
+  }
+}
+const milestones = all("#timeline div");
+const theme = $("#theme");
+if (localStorage.getItem("rush.theme") === "light")
+  document.body.classList.add("light");
+function updateTheme() {
+  const light = document.body.classList.contains("light");
+  theme.setAttribute(
+    "aria-label",
+    light ? "Switch to dark mode" : "Switch to light mode",
+  );
+  theme.setAttribute("aria-pressed", String(light));
+}
+updateTheme();
 // Scrub section transitions in either direction.
 gsap.registerPlugin(ScrollTrigger);
 if (!reduced) {
+  for (const quote of quotes) {
+    gsap.from(quote.querySelectorAll("span"), {
+      opacity: 0.12,
+      y: 24,
+      rotationX: -35,
+      stagger: 0.3,
+      ease: "power2.out",
+      scrollTrigger: {
+        trigger: quote,
+        start: "top 88%",
+        end: "center 54%",
+        scrub: true,
+      },
+    });
+  }
   gsap.from("#intro span", {
     opacity: 0.13,
     stagger: 0.08,
@@ -183,9 +240,9 @@ if (!reduced) {
       },
     },
   );
-  all("#timeline div").forEach((el) =>
+  milestones.forEach((el) =>
     gsap.from(el, {
-      opacity: 0.2,
+      opacity: 0.52,
       scrollTrigger: {
         trigger: el,
         start: "top 80%",
@@ -203,7 +260,7 @@ if (!reduced) {
       scrollTrigger: {
         trigger: "#money",
         start: "top 85%",
-        end: "center 52%",
+        end: "center 62%",
         scrub: true,
       },
     });
@@ -214,17 +271,37 @@ if (!reduced) {
     onEnter: burst,
   });
 }
+// One scroll read drives the highlighted event and the Three.js dial.
+let activeStep = 0;
 function progress() {
-  $("#world").style.setProperty(
-    "--halo",
-    Math.max(0, 1 - scrollY / (innerHeight * 0.38)),
-  );
+  if (mode === "home") {
+    const bounds = $("#timeline").getBoundingClientRect();
+    const count = milestones.length;
+    const index = Math.min(
+      count - 1,
+      Math.max(
+        0,
+        Math.floor(
+          ((innerHeight * 0.75 - bounds.top) * count) /
+            Math.max(1, bounds.height),
+        ),
+      ),
+    );
+    if (index !== activeStep || !milestones[index].classList.contains("lit")) {
+      activeStep = index;
+      milestones.forEach((el, i) => el.classList.toggle("lit", i === index));
+    }
+  }
   $("#progress").style.width =
     (100 * scrollY) /
       Math.max(1, document.documentElement.scrollHeight - innerHeight) +
     "%";
   let current = all("section")
-    .filter((s) => s.getBoundingClientRect().top < innerHeight * 0.5)
+    .filter(
+      (s) =>
+        (s.closest(".pin-spacer") || s).getBoundingClientRect().top <
+        innerHeight * 0.5,
+    )
     .pop();
   all("#links a").forEach((a) =>
     a.classList.toggle(
@@ -233,6 +310,7 @@ function progress() {
     ),
   );
 }
+addEventListener("resize", progress);
 addEventListener("scroll", progress, { passive: true });
 
 let typed = reduced ? data.speech.length : 0;
@@ -245,3 +323,78 @@ window.addEventListener(
   () => setTimeout(type, reduced ? 0 : 650),
   { once: true },
 );
+// Native pointer events keep hover highlights off touch screens.
+if (!reduced) {
+  const cards = all("#cards article");
+  for (const [index, card] of cards.entries()) {
+    const motif = document.createElement("span");
+    motif.setAttribute("aria-hidden", "true");
+    motif.className = "roundGlyph";
+    motif.innerHTML = `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round">${index === 0 ? '<path d="M8 18L36 50 8 82M34 18L62 50 34 82M60 18L88 50 60 82" stroke-width="11"/>' : '<circle cx="50" cy="50" r="39"/><circle cx="50" cy="50" r="23"/><path d="M50 0V26M50 74V100M0 50H26M74 50H100"/><circle cx="50" cy="50" r="4" />'}</svg>`;
+    card.append(motif);
+  }
+  const fine = matchMedia("(hover:hover) and (pointer:fine)");
+  let hovered = null;
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      if (!fine.matches) return;
+      const target = event.target.closest(
+        ".panel:not(.table),.winner,.roomPass,.option",
+      );
+      if (hovered !== target) {
+        hovered?.classList.remove("tracking");
+        hovered = target;
+        target?.classList.add("tracking");
+      }
+      if (!target) return;
+      const bounds = target.getBoundingClientRect();
+      target.style.setProperty("--spot-x", event.clientX - bounds.left + "px");
+      target.style.setProperty("--spot-y", event.clientY - bounds.top + "px");
+    },
+    { passive: true },
+  );
+  document.addEventListener("pointerleave", () => {
+    hovered?.classList.remove("tracking");
+    hovered = null;
+  });
+  window.addEventListener(
+    "arena-ready",
+    () => {
+      if (mode !== "home" || scrollY > 80) return;
+      gsap.fromTo(
+        ".hero > *",
+        { opacity: 0, y: 19 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.68,
+          stagger: 0.072,
+          ease: "power3.out",
+          clearProps: "opacity,transform",
+        },
+      );
+      gsap.from("#bubble", {
+        opacity: 0,
+        scale: 0.82,
+        delay: 0.58,
+        duration: 0.55,
+        ease: "back.out(1.6)",
+        clearProps: "opacity,transform",
+      });
+    },
+    { once: true },
+  );
+  for (const element of all("#money > div,#faq article,#join article")) {
+    gsap.from(element, {
+      y: 32,
+      opacity: 0.12,
+      scrollTrigger: {
+        trigger: element,
+        start: "top 98%",
+        end: "top 78%",
+        scrub: true,
+      },
+    });
+  }
+}

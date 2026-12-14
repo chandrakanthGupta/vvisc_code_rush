@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Code Rush</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 54 54'%3E%3Crect width='54' height='54' rx='10' fill='%23080808'/%3E%3Cg transform='translate(0 7)'%3E%3Cpath fill='%23ff873d' d='M0 20 19 2h13L13 20l11 11-7 7z'/%3E%3Cpath fill='%23fff4ea' d='m54 20-19 18H22l19-18L30 9l7-7z'/%3E%3C/g%3E%3C/svg%3E" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="demo.css" />
   </head>
@@ -19,13 +20,14 @@
         <a href="#home" id="brand"
           ><svg viewBox="0 0 54 40" width="47">
             <path fill="#ff873d" d="M0 20 19 2h13L13 20l11 11-7 7z" />
-            <path fill="#bfcce2" d="m54 20-19 18H22l19-18L30 9l7-7z" /></svg
+            <path fill="#fff4ea" d="m54 20-19 18H22l19-18L30 9l7-7z" /></svg
           ><span></span
         ></a>
         <div id="links">
           <a href="#home">Home</a><a href="#about">About</a
           ><a href="#rounds">Rounds</a><a href="#schedule">Schedule</a
-          ><a href="#prizes">Prizes</a><a href="#faq">FAQ</a>
+          ><a href="#prizes">Prizes</a><a href="#demo">Demos</a
+          ><a href="#faq">FAQ</a>
         </div>
         <button id="theme" aria-label="Toggle theme" data-icon="sun"></button
         ><a class="btn board" href="#results" data-icon="cup">Leaderboard</a
@@ -36,7 +38,7 @@
     <main id="landing">
       <section id="home">
         <div class="hero">
-          <div class="tag"><i></i> Competitive programming event</div>
+          <div class="tag"><i></i> Individual coding contest</div>
           <h1></h1>
           <div class="meta">
             <span data-icon="date" id="date"></span
@@ -75,6 +77,9 @@
         <small>03 / Schedule</small>
         <h2>Event timeline</h2>
         <div id="timeline"></div>
+        <button class="btn calendar" data-calendar data-icon="date">
+          Add to calendar
+        </button>
       </section>
       <section id="prizes">
         <article>
@@ -119,6 +124,7 @@
     <script src="storm.js"></script>
     <script src="arena.js"></script>
     <script src="demo.js"></script>
+    <script src="experience.js"></script>
     <script src="pages.js"></script>
     <script src="strike.js"></script>
   </body>

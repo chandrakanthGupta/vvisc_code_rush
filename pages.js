@@ -7,9 +7,13 @@ const esc = (s) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-const saved = () => JSON.parse(localStorage.getItem("rush.teams") || "[]");
-const teams = () => [...data.teams, ...saved().map((x) => x.team)];
-const current = () => teams().find((t) => t[0] === classroom.session());
+const saved = () =>
+  JSON.parse(localStorage.getItem("rush.participants") || "[]");
+const participants = () => [
+  ...data.participants,
+  ...saved().map((x) => x.participant),
+];
+const current = () => participants().find((t) => t[0] === classroom.session());
 const statusFor = (t) => [
   t[6] === "first" ? "Live" : "Completed",
   !t[5] ? "Locked" : t[6] === "done" ? "Completed" : "Live",
@@ -36,7 +40,7 @@ function authPage(register) {
   if (!register && !classroom.available()) {
     app.innerHTML =
       '<article class="panel closedRoom"><h2>Classroom closed</h2>' +
-      (sessionStorage.getItem("rush.registered")
+      (sessionStorage.getItem("rush.individual.registered")
         ? "<strong>Registration saved.</strong>"
         : "") +
       classroom.card() +
@@ -47,17 +51,17 @@ function authPage(register) {
       "</article>";
     return;
   }
-  const title = register ? "Register team" : "Team login";
+  const title = register ? "Register" : "Participant login";
   app.innerHTML = `<form class="panel"><h2>${title}</h2>
- ${register ? '<label>Team name<input id="name" required maxlength="40" pattern=".*\\S.*"></label><label>Members, separated by commas<input required maxlength="120" id="members"></label>' : ""}
+ ${register ? '<label>Full name<input id="name" required maxlength="60" autocomplete="name" placeholder="Your name on the leaderboard"></label>' : ""}
  ${register ? "" : '<div class="roomLabel">' + classroom.label() + '</div><label>Classroom code<input id="roomCode" required autocomplete="off" placeholder="Ask your coordinator"></label>'}
- <label>Team ID<input required id="team" autocomplete="username" minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]{3,20}" placeholder="${register ? "Choose a unique ID" : "Enter your team ID"}"></label>
+ <label>Participant ID<input required id="participant" title="3–20 letters, numbers or underscores" autocomplete="username" minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]{3,20}" placeholder="${register ? "Choose your ID" : "Enter your participant ID"}"></label>
  <label for="password">Password</label><div class="pass"><input id="password" required type="password" minlength="6" maxlength="64" autocomplete="${register ? "new" : "current"}-password" placeholder="6+ characters"><button type="button">Show</button></div>
  <div class="error" role="alert"></div><button class="btn primary">${title}</button>
  ${
    register
-     ? 'Local demo only. Use a test password.<p>Already registered? <a class="link" href="#login">Login</a></p>'
-     : '<a class="link" href="#register">Register a team</a><p>Demo accounts · ' +
+     ? 'Individual entry · Use a test password only.<p>Already registered? <a class="link" href="#login">Login</a></p>'
+     : '<a class="link" href="#register">Register as a participant</a><p>Demo accounts · ' +
        data.password +
        " · Room " +
        esc(data.classroom.demoCode) +
@@ -70,7 +74,7 @@ function authPage(register) {
              '">' +
              id +
              " · " +
-             statusFor(data.teams.find((t) => t[0] === id)).join(" / ") +
+             statusFor(data.participants.find((t) => t[0] === id)).join(" / ") +
              "</button>",
          )
          .join("") +
@@ -78,10 +82,10 @@ function authPage(register) {
  }
  </form>`;
   const pw = $("#password"),
-    id = $("#team");
-  if (!register && sessionStorage.getItem("rush.registered")) {
-    id.value = sessionStorage.getItem("rush.registered");
-    sessionStorage.removeItem("rush.registered");
+    id = $("#participant");
+  if (!register && sessionStorage.getItem("rush.individual.registered")) {
+    id.value = sessionStorage.getItem("rush.individual.registered");
+    sessionStorage.removeItem("rush.individual.registered");
     $("form h2").insertAdjacentHTML(
       "afterend",
       "<strong>Registered! Enter your classroom code to join.</strong>",
@@ -106,40 +110,30 @@ function authPage(register) {
   $("form").onsubmit = (e) => {
     e.preventDefault();
     const key = id.value.toUpperCase(),
-      existing = teams().find((t) => t[0] === key);
+      existing = participants().find((t) => t[0] === key);
     const error = (msg) => ($(".error").textContent = msg);
     if (pw.value.trim().length < 6)
-      return error("Enter at least six non-padding characters.");
+      return error("Use at least six characters after trimming spaces.");
     if (register) {
-      if (existing) return error("Team ID already registered.");
-      const members = $("#members")
-        .value.split(",")
-        .map((s) => s.trim());
-      if (members.length > 3 || members.some((s) => !s))
-        return error("Enter one to three member names.");
-      const team = [
-        key,
-        $("#name").value.trim(),
-        0,
-        0,
-        0,
-        false,
-        "first",
-        members.join(", "),
-      ];
+      if (existing) return error("Participant ID already registered.");
+      const name = $("#name").value.trim();
+      if (!name) return error("Enter your name.");
+      const participant = [key, name, 0, 0, 0, false, "first"];
       localStorage.setItem(
-        "rush.teams",
-        JSON.stringify([...saved(), { team, password: pw.value }]),
+        "rush.participants",
+        JSON.stringify([...saved(), { participant, password: pw.value }]),
       );
-      sessionStorage.setItem("rush.registered", key);
+      sessionStorage.setItem("rush.individual.registered", key);
+      showPass(participant);
       location.hash = "login";
       return;
     } else if (
       !existing ||
       pw.value !==
-        (saved().find((x) => x.team[0] === key)?.password ?? data.password)
+        (saved().find((x) => x.participant[0] === key)?.password ??
+          data.password)
     )
-      return error("Incorrect team ID or password.");
+      return error("Incorrect participant ID or password.");
     const issue = classroom.login(key, $("#roomCode").value);
     if (issue) return error(issue);
     location.hash = "dashboard";
@@ -163,11 +157,28 @@ function dashboard(t) {
           "</td></tr>";
       }
   });
-  app.innerHTML = `<div class="row"><h2>Team dashboard</h2><button id="logout" class="btn">Log out</button></div>
- ${demoSummary()}<div class="grid">${panel("<small>" + esc(t[0]) + "</small><h3>" + esc(t[1]) + "</h3><p>" + esc(t[7]) + "<br>" + classroom.label() + "</p>" + badge(t[5] ? "Qualified" : t[6] === "out" ? "Not qualified" : "Qualification pending"))}
- ${panel("<h3>Announcements</h3>" + data.news.map((n) => "<p>" + n + "</p>").join(""))}
- ${data.rounds.map((r, i) => panel("<small>Round " + (i + 1) + "</small><h3>" + r.name + '</h3><div class="row">' + badge(state[i]) + (state[i] === "Locked" ? "Qualification required" : btn("round" + (i + 1), "View problems", true)) + "</div>")).join("")}</div>
- <h3>Submission history</h3>${rows ? table(["Round", "Problem", "Verdict", "Points"], rows) : "<p>No submissions yet.</p>"}`;
+  const rank = standings().findIndex((item) => item[0] === t[0]) + 1;
+  app.className = "hub";
+  app.innerHTML = `<div class="row"><small>My dashboard / ${esc(t[0])}</small><button id="logout" class="link">Log out ↗</button></div>
+  <div class="playerHead"><h2>${esc(t[1])}</h2>
+  <div class="row"><button id="passOpen" class="btn">My pass</button>${btn("results", "Leaderboard")}</div></div>
+  <div class="playerStats">
+  <div><small>My rank</small><b>#${rank}</b></div>
+  <div><small>Score</small><b>${score(t)} pts</b></div>
+  <div><small>Qualification</small><b>${qualification(t)}</b></div>
+  <div><small>Classroom</small><b>${esc(data.classroom.name)}</b></div></div>
+  <div class="grid">${data.rounds
+    .map((r, i) => {
+      const max = r.problems.reduce((sum, p) => sum + p[2], 0);
+      return panel(
+        `<div class="row"><small>Round 0${i + 1}</small>${badge(state[i])}</div><h3>${esc(r.name)}</h3><progress aria-label="Round ${i + 1} score" value="${t[i + 2]}" max="${max}"></progress><div class="row"><p>${t[i + 2]} / ${max} pts</p>${state[i] === "Locked" ? "Qualify in Round 1 to unlock" : btn("round" + (i + 1), state[i] === "Live" ? "Open round →" : "Review problems", state[i] === "Live")}</div>`,
+      );
+    })
+    .join("")}</div>
+  <div class="grid activity"><div><h3>Submission history</h3>${rows ? table(["Round", "Problem", "Verdict", "Points"], rows) : "<p>Your submissions will appear here.</p>"}</div>
+  <div><h3>Announcements</h3>${data.news.map((n) => "<p>" + esc(n) + "</p>").join("")}<button class="link" data-calendar>Save event to calendar ↓</button></div></div>
+  ${demoSummary()}`;
+  $("#passOpen").onclick = () => showPass(t);
   $("#logout").onclick = () => {
     classroom.logout();
     location.hash = "login";
@@ -190,51 +201,25 @@ function roundPage(t, i) {
     )
     .join("")}</div>`;
 }
-function results() {
-  const sum = (t) => t[2] + t[3],
-    ranked = teams().sort((a, b) => sum(b) - sum(a) || a[4] - b[4]);
-  app.innerHTML = `<div class="row"><h2>Leaderboard</h2>${btn(current() ? "dashboard" : "login", current() ? "Dashboard" : "Login")}</div>
- <a class="link" href="#scores">View demo leaderboard →</a><div class="podium">${[1, 0, 2].map((i) => '<div class="panel"><small>#' + (i + 1) + "</small><br>" + esc(ranked[i][1]) + "<br><strong>" + sum(ranked[i]) + " pts</strong></div>").join("")}</div>
- <label>Search teams<input type="search" placeholder="Team name or ID"></label>${table(["Rank", "Team", "Round 1", "Round 2", "Total", "Time", "Qualification"], "")}`;
-  function filter() {
-    const q = $("input").value.trim().toLowerCase();
-    $("tbody").innerHTML =
-      ranked
-        .map((t, i) =>
-          (t[0] + " " + t[1]).toLowerCase().includes(q)
-            ? "<tr>" +
-              [
-                i + 1,
-                esc(t[1]) + " · " + esc(t[0]),
-                t[2],
-                t[3],
-                sum(t),
-                t[4] + " min",
-                badge(
-                  t[5]
-                    ? "Qualified"
-                    : t[6] === "out"
-                      ? "Not qualified"
-                      : "Pending",
-                ),
-              ]
-                .map((v) => "<td>" + v + "</td>")
-                .join("") +
-              "</tr>"
-            : "",
-        )
-        .join("") || '<tr><td colspan="7">No matching teams</td></tr>';
-  }
-  $("input").oninput = filter;
-  filter();
-  burst();
-}
 function route() {
   cover = false;
   const path = location.hash.slice(1) || "home",
     section = all("section").find((e) => e.id === path),
     wasHome = !landing.hidden;
   $("#links").classList.remove("open");
+  const signedIn = current();
+  const heroLogin = $('.hero [data-icon="login"]');
+  heroLogin.href = signedIn ? "#dashboard" : "#login";
+  heroLogin.lastChild.textContent = signedIn ? "Dashboard" : "Login";
+  $(".hero .primary").hidden = !!signedIn;
+  const join = $("#join a");
+  join.href = signedIn ? "#dashboard" : "#register";
+  join.lastChild.textContent = signedIn ? "My dashboard" : "Register Now";
+  const resume = demoState().rounds.some((a) => a && !a.finished);
+  $(".hero .tryDemo").textContent = resume
+    ? "Resume demo rounds →"
+    : "Play demo rounds →";
+  $("#menu").setAttribute("aria-expanded", "false");
   landing.hidden = !section;
   app.hidden = !!section;
   app.className = "";
