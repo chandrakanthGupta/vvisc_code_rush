@@ -1,0 +1,259 @@
+/* Demo challenges */
+.play code .keyword {
+  color: #ffac74;
+}
+.play code .number {
+  display: inline;
+  padding: 0;
+  border: none;
+  font: inherit;
+  color: #c6dcff;
+}
+.light .play code .keyword {
+  color: #994011;
+}
+.light .play code .number {
+  color: #234986;
+}
+.tryDemo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 19px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.tryDemo:before {
+  content: "▶";
+  font-size: 11px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  padding: 2px 5px 2px 7px;
+}
+.tryDemo:hover {
+  text-decoration: underline;
+}
+.demoStrip {
+  margin: 12px 0;
+  border-color: #f4a16d73;
+}
+.demoStrip h3 {
+  margin: 12px 0;
+}
+.facts {
+  margin: 24px 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+#app.demo {
+  max-width: 1360px;
+  margin: auto;
+  padding: 108px 5% 60px;
+}
+#app.demo h2 {
+  font-size: clamp(26px, 4vw, 54px);
+  margin: 25px 0 6px;
+}
+#app.demo h3 {
+  line-height: 1.4;
+}
+.play {
+  min-height: 0;
+  padding: 0;
+  width: min(850px, 100%);
+  margin: auto;
+  display: block;
+}
+.play:has(.split) {
+  width: 100%;
+}
+.play h3 {
+  font-family: inter;
+  font-size: clamp(20px, 2vw, 29px);
+  margin: 20px 0;
+}
+
+.segments {
+  display: flex;
+  gap: 7px;
+  margin: 22px 0 26px;
+}
+.segments span {
+  flex: 1;
+  height: 5px;
+  border-radius: 4px;
+  background: var(--line);
+}
+.segments .now {
+  background: var(--accent);
+  box-shadow: 0 0 10px #ff782255;
+}
+.segments .good {
+  background: #9bbfff;
+}
+.segments .bad {
+  background: #ff6742;
+}
+.challenge.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+.answers,
+.snippet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.answers b,
+.snippet .row {
+  font-size: 14px;
+  color: var(--sub);
+}
+.play button:disabled {
+  cursor: default;
+}
+.option,
+.snippet,
+.feedback {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 16px;
+}
+.option,
+.source {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.option {
+  font-weight: 600;
+  min-height: 62px;
+}
+.option span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--accent);
+  font-size: 14px;
+}
+.snippet {
+  gap: 0;
+}
+.snippet .row {
+  margin-bottom: 14px;
+}
+.play code {
+  font:
+    500 15px/1.55 Consolas,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.source {
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+.source span {
+  color: var(--sub);
+  font: 14px monospace;
+  padding: 0 5px;
+}
+.testcase {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--sub);
+}
+.testcase code {
+  color: var(--text);
+}
+.play button[aria-pressed="true"],
+.play button[aria-pressed]:enabled:hover {
+  background: #ff923221;
+  border-color: var(--accent);
+}
+.play .feedback {
+  margin: 18px 0 0;
+  overflow-wrap: anywhere;
+}
+.play .good,
+.play button.good {
+  background: #88b6ff20;
+  border-color: #88b6ff;
+}
+.play .bad,
+.play button.bad {
+  background: #ff613320;
+  border-color: #ff6133;
+}
+.play .muted {
+  opacity: 0.63;
+}
+.controls {
+  margin-top: 20px;
+  color: var(--sub);
+  font-size: 14px;
+}
+.controls .btn:disabled {
+  opacity: 0.48;
+  transform: none;
+}
+@media (max-width: 760px) {
+  .tryDemo {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  #app.demo {
+    padding: 85px 4% 40px;
+  }
+  .challenge.split {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .play code {
+    font-size: 13px;
+  }
+  .option,
+  .snippet {
+    padding: 11px;
+  }
+  .option {
+    min-height: 50px;
+  }
+  .controls .btn {
+    width: 100%;
+  }
+  .play small {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .segments {
+    margin: 16px 0;
+  }
+  .play h3 {
+    font-size: 18px;
+    margin: 14px 0;
+  }
+  .source {
+    min-height: 36px;
+    gap: 6px;
+  }
+}
+@media (min-width: 480px) and (max-width: 760px) {
+  #home {
+    min-height: 920px;
+  }
+}

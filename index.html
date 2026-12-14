@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Code Rush</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="demo.css" />
+  </head>
+  <body>
+    <canvas
+      id="loader"
+      aria-hidden="true"
+      style="width: 100%; height: 100%; background: #000; display: block"
+    ></canvas>
+    <div id="progress"></div>
+    <header>
+      <nav>
+        <a href="#home" id="brand"
+          ><svg viewBox="0 0 54 40" width="47">
+            <path fill="#ff873d" d="M0 20 19 2h13L13 20l11 11-7 7z" />
+            <path fill="#bfcce2" d="m54 20-19 18H22l19-18L30 9l7-7z" /></svg
+          ><span></span
+        ></a>
+        <div id="links">
+          <a href="#home">Home</a><a href="#about">About</a
+          ><a href="#rounds">Rounds</a><a href="#schedule">Schedule</a
+          ><a href="#prizes">Prizes</a><a href="#faq">FAQ</a>
+        </div>
+        <button id="theme" aria-label="Toggle theme" data-icon="sun"></button
+        ><a class="btn board" href="#results" data-icon="cup">Leaderboard</a
+        ><button id="menu" aria-label="Menu">☰</button>
+      </nav>
+    </header>
+    <div id="world"></div>
+    <main id="landing">
+      <section id="home">
+        <div class="hero">
+          <div class="tag"><i></i> Competitive programming event</div>
+          <h1></h1>
+          <div class="meta">
+            <span data-icon="date" id="date"></span
+            ><span data-icon="pin" id="venue"></span>
+          </div>
+          <div id="roomCard"></div>
+          <div class="buttons">
+            <a href="#register" class="btn primary" data-icon="arrow"
+              >Register Now</a
+            ><a href="#login" class="btn" data-icon="login">Login</a>
+          </div>
+          <a class="tryDemo" href="#demo">Play demo rounds →</a>
+        </div>
+        <div id="bubble"></div>
+        <a href="#about" class="scroll"><b></b> Scroll to explore</a>
+      </section>
+      <div id="tunnel"></div>
+      <section id="about">
+        <article>
+          <small>01 / About</small>
+          <h2>Enter the arena</h2>
+          <p id="intro"></p>
+          <strong id="host"></strong>
+        </article>
+      </section>
+      <blockquote>Think fast. Code clean. Win big.</blockquote>
+      <section id="rounds">
+        <small>02 / Format</small>
+        <h2>The rounds</h2>
+        <div class="pair" id="cards"></div>
+        <a class="tryDemo" href="#demo"
+          >Try the CS quiz and Python debugging →</a
+        >
+      </section>
+      <section id="schedule">
+        <small>03 / Schedule</small>
+        <h2>Event timeline</h2>
+        <div id="timeline"></div>
+      </section>
+      <section id="prizes">
+        <article>
+          <small>04 / Rewards</small>
+          <h2>On the podium</h2>
+          <div id="money"></div>
+        </article>
+      </section>
+      <blockquote>
+        Speed gets you started. Accuracy gets you to the top.
+      </blockquote>
+      <section id="join">
+        <article>
+          <h2>Ready to compete?</h2>
+          <a href="#register" class="btn primary" data-icon="arrow"
+            >Register Now</a
+          >
+        </article>
+      </section>
+      <section id="faq">
+        <div class="pair">
+          <article>
+            <h2>Rules</h2>
+            <ol></ol>
+          </article>
+          <article>
+            <h2>FAQ</h2>
+            <div id="questions"></div>
+          </article>
+        </div>
+        <footer></footer>
+      </section>
+    </main>
+    <main id="app" hidden></main>
+    <script src="vendor/three.min.js"></script>
+    <script src="vendor/box.js"></script>
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/ScrollTrigger.min.js"></script>
+    <script src="data.js"></script>
+    <script src="classroom.js"></script>
+    <script src="main.js"></script>
+    <script src="storm.js"></script>
+    <script src="arena.js"></script>
+    <script src="demo.js"></script>
+    <script src="pages.js"></script>
+    <script src="strike.js"></script>
+  </body>
+</html>
