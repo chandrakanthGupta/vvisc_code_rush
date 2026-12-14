@@ -1,34 +1,83 @@
-# Code Rush classroom preview
+# Code Rush
 
-Open index.html directly or run `python -m http.server 8000 --bind 127.0.0.1` from this folder. Keep the vendor folder beside the HTML.
+Code Rush is a front-end preview of an **individual competitive programming event**. Visitors can try two self-paced challenges, explore the 3D arena, or sign in as a sample participant to see how qualification changes the dashboard.
 
-This is an individual contest. Each participant has a single ID, name, personal scores, submissions and qualification status. Previous group registrations are left untouched in the browser and are not used as individual accounts. Register separately for the individual contest.
+The site uses HTML, CSS, JavaScript, Three.js and GSAP ScrollTrigger. The scripts and fonts are bundled in [vendor/](vendor/). No package installation or build step is required.
 
-The event pass is a local keepsake and does not grant access. The calendar download uses the configured start and last timeline entry, converted to UTC.
+> **Use test credentials only.** This preview stores registration passwords in plain text in browser storage. Classroom codes, sample credentials and demo answers are public. The preview cannot verify attendance or enforce access for a real contest.
 
-## Change names and access
+## Run locally
 
-Edit data.js and refresh the page. The first settings control the event name, organizer, venue, date, contact, judge link, classroom and coordinator names. The classroom name appears on the home page and at login. Coordinator names appear in the footer. Change the sample individual names under participants at the bottom. Keep participant IDs unique and update demos if IDs change.
+With Git and Python 3 installed, run these commands in a terminal. If you already have the project, open its folder and run only the last command.
 
-- Set classroom.open to false to preview a closed room. Refresh to load changes. Registration and demos stay available. Event login, the participant dashboard and event rounds require an open classroom.
-- Set classroom.open to true and select CR104 on the login page to fill sample credentials. The sample code is CSE204 and the password is Rush123!. CR106 is in Round 1, CR104 is qualified, CR105 is eliminated and CR101 has completed both rounds.
-- Each person registers independently before signing in with the classroom code. Use test credentials only. This preview stores registration passwords in plain text locally and includes public demo codes.
-- The schedule is informational. No countdown or automatic submission runs. Event ranks use total points then recorded judge time. The separate demo leaderboard uses best scores only.
-- Select Play demo rounds for the self-paced quiz and Python debugging. Four correct quiz answers unlock debugging. The code is read-only and never executed.
+```sh
+git clone https://github.com/chandrakanthGupta/vvisc_code_rush.git
+cd vvisc_code_rush
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [Code Rush on localhost](http://127.0.0.1:8000/). On Windows, you can use `py` in place of `python`. Stop the server with **Ctrl+C**.
+
+Use a browser with WebGL enabled for the 3D robot and trophy. The site supports light and dark themes and respects the device's reduced motion setting. Browsers may mute the opening thunder and glass effects until you interact with the page.
+
+## Try the site
+
+### Public demo rounds
+
+Select **Play demo rounds** on the home page. These challenges remain available when the classroom is closed.
+
+1. **CS Fundamentals** — Answer at least four of six multiple-choice questions to unlock the second challenge.
+2. **Python Debugging** — Read the failing example, identify the faulty line and choose the correction. The browser never executes the sample code.
+
+Demo progress and best scores are separate from event standings. Completing the quiz does not qualify a participant for the event's second round.
+
+### Classroom contest
+
+Choose **Login**, select a sample ID to fill the form, then sign in. All four accounts use password `Rush123!` and classroom code `CSE204` in the default configuration.
+
+| Participant ID | Name | What to check |
+| --- | --- | --- |
+| `CR106` | Mira Sen | Round 1 is active and Round 2 is locked |
+| `CR104` | Isha Mehta | Qualified for Round 2 |
+| `CR105` | Alex Das | Did not qualify for Round 2 |
+| `CR101` | Riya Kapoor | Completed both rounds |
+
+To try registration, choose **Register Now** and create an individual account with a unique ID. Sign in separately when the classroom is open. Registrations stay in the current browser, and the signed-in session is stored in the current tab. Older team registrations are ignored.
+
+The dashboard shows announcements, round status and sample submission history. Each problem includes a statement, examples and constraints. **Open in Judge** links to an external service. The default link is a placeholder, and the preview does not submit or grade solutions.
+
+The leaderboard ranks participants by combined points, then by lower recorded judge time. The schedule is informational. There is no countdown or automatic submission. The downloadable pass is a keepsake and grants no access.
+
+## Configure your event
+
+Edit [data.js](data.js), save it and refresh the page. All sample content lives in this file.
+
+| Settings | Purpose |
+| --- | --- |
+| `name`, `organizer`, `venue`, `email`, `coordinators` | Event identity and contacts |
+| `start`, `timeline` | Start time with an explicit UTC offset and milestones in minutes from the start. The final milestone sets the calendar end time. |
+| `classroom` | Room ID, display name, open status and sample code |
+| `rounds`, `judge` | Event problems and the external judge URL |
+| `demo` | Public questions, explanations and unlock threshold. Answer indexes start at zero and Python line numbers start at one. |
+| `participants`, `demos`, `password` | Sample roster, login shortcuts and shared test password. Keep IDs unique and update shortcuts when IDs change. |
+| `speech`, `about`, `news`, `prizes`, `rules`, `faq` | Landing page content and dashboard announcements |
+
+To test a room closure, set `classroom.open` to `false` and refresh. Login, the dashboard and event rounds should be unavailable. Registration and public demos should still work. Restore `true` to reopen the preview.
+
+## Project structure
+
+| Files | Responsibility |
+| --- | --- |
+| [index.html](index.html), [style.css](style.css) | Page structure, responsive layout and themes |
+| [main.js](main.js), [arena.js](arena.js) | Landing page, scroll animations and Three.js scene |
+| [strike.js](strike.js), [storm.js](storm.js) | Opening lightning, sound and background robot effects |
+| [classroom.js](classroom.js), [pages.js](pages.js) | Room access, sessions, registration, dashboard and event routes |
+| [experience.js](experience.js) | Participant pass, calendar export and leaderboard filters |
+| [demo.js](demo.js), [demo.css](demo.css) | Demo attempts, answer review, scores and styling |
 
 ## Backend handoff
 
-This static preview cannot establish physical presence, check a real roster, or enforce classroom restrictions. The code is public and the browser state is editable. Keep all real access decisions on the server.
-
-| File | Responsibility |
-| --- | --- |
-| data.js | Sample settings, roster, problems, answer keys and schedule |
-| classroom.js | Preview room status, login, logout, and session access |
-| experience.js | Personal pass image, calendar export, rankings and filters |
-| pages.js | Route handling, registration, dashboard, event rounds and results |
-| demo.js | Public demo attempts, answer review and demo scores |
-| main.js / arena.js | Landing content, scroll story and WebGL |
-| style.css / demo.css | Event and demo styles |
+The endpoints below are proposed integration points. This repository contains only the front end. Keep all real access decisions on the server.
 
 ### Suggested integration order
 
